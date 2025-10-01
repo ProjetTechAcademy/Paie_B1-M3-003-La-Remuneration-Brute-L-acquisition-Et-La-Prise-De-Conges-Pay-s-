@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>B1_M3_003_La rémunération brute : l’acquisition et la prise de congés payés — Mode sombre</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      /* Palette sombre bleu premium */
+      --bg:#0b1226; --bg2:#0a0f22; --card:rgba(17,24,39,.92);
+      --ink:#e5e7eb; --muted:#9ca3af; --line:#1f2937;
+      --blue:#3b82f6; --cyan:#06b6d4; --rose:#ec4899; --amber:#f59e0b; --emerald:#22c55e; --violet:#8b5cf6;
+    }
+    html,body{height:100%}
+    body{font-family:'Inter',sans-serif; background:linear-gradient(180deg,var(--bg),var(--bg2)); color:var(--ink)}
+    .card{background:var(--card); border:1px solid var(--line); border-radius:1.25rem; box-shadow:0 8px 30px rgba(0,0,0,.35); margin-bottom:1.25rem}
+    .hdr{cursor:pointer; padding:1rem 1.25rem; display:flex; align-items:center; justify-content:space-between; border-radius:1.25rem}
+    .hdr:hover{background:#0f172a}
+    .cnt{max-height:0; overflow:hidden; transition:max-height .5s ease, padding .5s ease; padding:0 1.25rem}
+    .cnt.open{padding-bottom:1.25rem}
+    .icon{transition:transform .3s ease; color:#94a3b8}
+    .icon.open{transform:rotate(180deg)}
+    .box{background:#0b1226; border-left:4px solid var(--blue); border-radius:.9rem; padding:1rem; margin-top:1rem; border:1px solid #243042}
+    .q{background:#0b1226; border:1px solid #243042; border-radius:.9rem; padding:1rem; margin:1rem 0}
+    .btn{padding:.7rem 1.25rem; color:#0b1226; font-weight:800; border-radius:.75rem; transition: all .2s ease; background:var(--blue)}
+    .btn:hover{transform: translateY(-1px); box-shadow:0 8px 24px rgba(59,130,246,.35)}
+    .btn.alt{background:var(--emerald); color:#0b1226}
+    .ok{display:none; margin-top:.6rem; padding:.6rem .9rem; border-radius:.6rem; font-weight:700; font-size:.95rem}
+    .ok.good{display:block; background-color:#16a34a22; color:#22c55e}
+    .ok.bad{display:block; background-color:#ef444422; color:#ef4444}
+    .tbl{width:100%; border-collapse:separate; border-spacing:0; overflow:hidden; border-radius:.75rem; border:1px solid #243042; margin-top:.75rem}
+    .tbl th,.tbl td{padding:.75rem 1rem; border-bottom:1px solid #243042}
+    .tbl tr:last-child td {border-bottom: none;}
+    .tbl th{background:#0f172a; text-align:left; color:#e5e7eb; font-weight:600}
+    .tbl td.icon::before{content:"🔹 "}
+    .hint{font-size:.9rem; color:#9ca3af}
+    .pill{font-size:.75rem; font-weight:700; padding:.2rem .6rem; border-radius:999px; border:1px solid #243042; background:#0b1226; color:#e5e7eb}
+    .title-gradient{background:linear-gradient(90deg,#60a5fa,#22d3ee,#a78bfa); -webkit-background-clip:text; background-clip:text; color:transparent; animation:gradient-move 8s ease infinite; background-size:300% 300%}
+    @keyframes gradient-move{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+    .sticky-nav{position:sticky;top:0;z-index:50;background:#0b1226cc;backdrop-filter:blur(6px);padding:.5rem 1rem;border-bottom:1px solid #243042}
+    .sticky-nav a{margin:0 .5rem; color:#60a5fa; font-weight:700; transition:.2s}
+    .sticky-nav a:hover{color:#ec4899}
+    .subnav{display:flex; gap:.5rem; flex-wrap:wrap; margin:.5rem 0}
+    .subnav a{font-size:.85rem; color:#22d3ee; border:1px solid #243042; padding:.22rem .55rem; border-radius:999px; background:#0b1226}
+    .subnav a:hover{color:#ec4899}
+    .modal{position:fixed; inset:0; display:none; align-items:center; justify-content:center; background:rgba(0,0,0,.45); z-index:100}
+    .modal.open{display:flex}
+    .modal-card{background:var(--card); border:1px solid #243042; border-radius:1rem; padding:1.5rem; width:min(640px,92%)}
+    .title-diplome{background:linear-gradient(90deg,#22c55e,#06b6d4,#3b82f6); -webkit-background-clip:text; background-clip:text; color:transparent; font-weight:800}
+    .confetti{position:fixed; top:-10px; width:8px; height:14px; opacity:.95; z-index:200; border-radius:2px}
+
+    /* Lisibilité sombre : forcer certaines classes Tailwind utilisées dans le HTML */
+    .text-slate-700, .text-slate-800, .text-slate-900 { color:#e5e7eb !important; }
+    /* Champs de saisie en mode sombre */
+    input, select, textarea { background:#0b1226 !important; color:#e2e8f0 !important; border-color:#334155 !important; }
+    input::placeholder, textarea::placeholder { color:#94a3b8; }
+  </style>
+</head>
+<body class="antialiased">
+
+  <!-- Sommaire sticky -->
+  <nav class="sticky-nav flex flex-wrap justify-center gap-3">
+    <a href="#intro">🧭 Intro</a>
+    <a href="#acq">📥 Acquisition</a>
+    <a href="#exemples">🧩 Exemples CCN/BTP</a>
+    <a href="#prise">📅 Prise</a>
+    <a href="#outils">🛠️ Outils</a>
+    <a href="#quiz">🎓 Quiz</a>
+  </nav>
+
+  <div class="max-w-6xl mx-auto p-4 md:p-8">
+
+    <header class="text-center mb-8">
+      <h1 class="text-3xl md:text-5xl font-extrabold title-gradient">✨ B1_M3_003 — La rémunération brute : l’acquisition et la prise de congés payés ✨</h1>
+      <p class="mt-3 text-lg text-slate-700">Mode <strong>sombre bleu premium</strong>, explications détaillées, outils interactifs et quiz à correction immédiate.</p>
+      <div class="mt-3 flex flex-wrap gap-2 justify-center">
+        <span class="pill">📘 2,5 j/ouvrables • 2,08 j/ouvrés</span><span class="pill">⚕️ Réforme maladie 24/04/2024</span><span class="pill">🏗️ Référence BTP/CIBTP</span><span class="pill">➕ Fractionnement</span>
+      </div>
+    </header>
+
+    <!-- Introduction -->
+    <section id="intro" class="card">
+      <div class="hdr" onclick="toggle(this)">
+        <div class="flex items-center gap-3"><span class="text-2xl">🧭</span><h2 class="text-xl font-semibold">Introduction & objectifs</h2></div>
+        <svg class="icon w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+      </div>
+      <div class="cnt">
+        <div class="pt-4">
+          <div class="subnav">
+            <a href="#obj">🎯 Objectifs</a>
+            <a href="#rappels">📚 Rappels</a>
+          </div>
+          <div class="box" style="border-left-color:var(--cyan)" id="obj">
+            <h3 class="font-bold" style="color:var(--cyan)">🎯 Objectifs pédagogiques</h3>
+            <ul class="list-disc list-inside text-slate-700 space-y-1 mt-2">
+              <li>Calculer l’<strong>acquisition</strong> (ouvrables/ouvrés, mois incomplet, temps partiel, maladie 2024).</li>
+              <li>Décompter correctement la <strong>prise</strong> (fériés, temps partiel, périodes légales).</li>
+              <li>Attribuer les <strong>jours de fractionnement</strong> selon les seuils.</li>
+            </ul>
+          </div>
+          <div class="box" style="border-left-color:var(--rose)" id="rappels">
+            <h3 class="font-bold" style="color:var(--rose)">📚 Rappels clés</h3>
+            <table class="tbl">
+              <thead><tr><th>🔎 Point</th><th>📝 Règle</th></tr></thead>
+              <tbody>
+                <tr><td class="icon">Acquisition complète</td><td>👉 <span class="pill">2,5 j ouvrables/mois</span> ou <span class="pill">2,08 j ouvrés/mois</span> (≈ 5 semaines/an).</td></tr>
+                <tr><td class="icon">Temps partiel</td><td>👉 <strong>Pas de prorata</strong> sur le nombre de jours (droits identiques au temps plein).</td></tr>
+                <tr><td class="icon">Mois incomplet</td><td>👉 Méthodes : <span class="pill">jours réels</span>, <span class="pill">moyenne (26/22)</span>, <span class="pill">par 4 semaines</span>.</td></tr>
+                <tr><td class="icon">Maladie non pro (depuis 24/04/2024)</td><td>👉 Acquisition <span class="pill">2 j ouvrables/mois</span> ou <span class="pill">1,66 j ouvrés/mois</span>, prorata si mois mixte.</td></tr>
+                <tr><td class="icon">BTP (CIBTP)</td><td>👉 Référence <span class="pill">1er avril N-1 → 31 mars N</span> (prise à partir du 1er mai).</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Acquisition -->
+    <section id="acq" class="card">
+      <div class="hdr" onclick="toggle(this)">
+        <div class="flex items-center gap-3"><span class="text-2xl">📥</span><h2 class="text-xl font-semibold" style="color:var(--blue)">Acquisition des droits à congés payés</h2></div>
+        <svg class="icon w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+      </div>
+      <div class="cnt">
+        <div class="pt-4">
+          <div class="subnav">
+            <a href="#ouvrables">📆 Ouvrables vs Ouvrés</a>
+            <a href="#tp">👥 Temps partiel</a>
+            <a href="#incomplet">🧮 Mois incomplet</a>
+            <a href="#maladie">⚕️ Maladie (2024)</a>
+            <a href="#fract">➕ Fractionnement</a>
+          </div>
+          <div class="grid md:grid-cols-2 gap-4" id="ouvrables">
+            <div class="box" style="border-left-color:var(--blue)">
+              <h3 class="font-bold" style="color:var(--blue)">📆 Jours ouvrables vs jours ouvrés</h3>
+              <ul class="list-disc list-inside text-slate-700 space-y-1">
+                <li><strong>Ouvrables</strong> : lun→sam (hors dimanches et fériés chômés) → <strong>2,5 j/mois</strong>.</li>
+                <li><strong>Ouvrés</strong> : jours effectivement travaillés (lun→ven) → <strong>2,08 j/mois</strong>.</li>
+                <li>Le choix du mode dépend de l’usage/CCN (cohérence annuelle).</li>
+              </ul>
+            </div>
+            <div class="box" style="border-left-color:var(--emerald)" id="tp">
+              <h3 class="font-bold" style="color:var(--emerald)">👥 Temps partiel</h3>
+              <p class="text-slate-700">Même <strong>nombre de jours</strong> qu’un temps plein (2,5/2,08). Le <em>décompte</em> lors de la prise suit le mode choisi.</p>
+            </div>
+          </div>
+          <div class="box" style="border-left-color:var(--cyan)" id="incomplet">
+            <h3 class="font-bold" style="color:var(--cyan)">🧮 Mois incomplet — méthodes</h3>
+            <ul class="list-disc list-inside text-slate-700 space-y-1">
+              <li><strong>Ouvrables réels</strong> : 2,5 × (jours ouvrables de présence / jours ouvrables du mois).</li>
+              <li><strong>Ouvrables moyens</strong> : 2,5 × (présence / <span class="pill">26</span>).</li>
+              <li><strong>Ouvrés réels</strong> : 2,08 × (jours ouvrés de présence / jours ouvrés du mois).</li>
+              <li><strong>Par 4 semaines</strong> : chaque tranche de 4 semaines = 2,5 j ouvrables.</li>
+            </ul>
+          </div>
+          <div class="box" style="border-left-color:var(--rose)" id="maladie">
+            <h3 class="font-bold" style="color:var(--rose)">⚕️ Maladie non professionnelle — réforme du 24/04/2024</h3>
+            <p class="text-slate-700">Les arrêts <em>non professionnels</em> ouvrent droit à <strong>2 j ouvrables/mois</strong> (ou <strong>1,66 j ouvrés/mois</strong>). En mois « mixtes », on prorata : <em>part travail</em> au taux normal, <em>part arrêt</em> au taux maladie.</p>
+          </div>
+          <div class="box" style="border-left-color:var(--amber)" id="fract">
+            <h3 class="font-bold" style="color:var(--amber)">➕ Fractionnement</h3>
+            <ul class="list-disc list-inside text-slate-700 space-y-1">
+              <li>Si ≥ <strong>6 j ouvrables</strong> du congé principal pris <em>hors 1er mai→31 oct</em> → <strong>+2 j ouvrables</strong>.</li>
+              <li>Si <strong>3 à 5 j ouvrables</strong> pris hors période → <strong>+1 j ouvrable</strong>.</li>
+              <li>En <strong>ouvrés</strong> : seuils équivalents <strong>5 j</strong> → +2 ; <strong>2 à 4 j</strong> → +1.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Exemples CCN/BTP -->
+    <section id="exemples" class="card">
+      <div class="hdr" onclick="toggle(this)">
+        <div class="flex items-center gap-3"><span class="text-2xl">🧩</span><h2 class="text-xl font-semibold" style="color:var(--emerald)">Exemples chiffrés par contexte (CCN / BTP‑CIBTP)</h2></div>
+        <svg class="icon w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+      </div>
+      <div class="cnt">
+        <div class="pt-4">
+          <div class="subnav">
+            <a href="#ex-syntec">💼 Syntec</a>
+            <a href="#ex-hcr">🍽️ HCR</a>
+            <a href="#ex-btp">🏗️ BTP / CIBTP</a>
+          </div>
+          <div class="grid md:grid-cols-3 gap-4">
+            <div class="box" style="border-left-color:var(--blue)" id="ex-syntec">
+              <h3 class="font-bold" style="color:var(--blue)">💼 Syntec (ouvrés)</h3>
+              <table class="tbl text-sm">
+                <tbody>
+                  <tr><th>Hypothèse</th><th>Montant/Info</th></tr>
+                  <tr><td class="icon">Période complète</td><td>2,08 × 12 = <strong>25 j ouvrés</strong></td></tr>
+                  <tr><td class="icon">Arrivée 15/03</td><td>Mars : 12 j/22 → 2,08×12/22 = <strong>1,13 j</strong></td></tr>
+                  <tr><td class="icon">Maladie 10 j en nov.</td><td>1,66×10/22 = <strong>0,75 j</strong> (mois mixte)</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="box" style="border-left-color:var(--rose)" id="ex-hcr">
+              <h3 class="font-bold" style="color:var(--rose)">🍽️ HCR (ouvrables)</h3>
+              <table class="tbl text-sm">
+                <tbody>
+                  <tr><th>Hypothèse</th><th>Montant/Info</th></tr>
+                  <tr><td class="icon">Période complète</td><td>2,5 × 12 = <strong>30 j ouvrables</strong></td></tr>
+                  <tr><td class="icon">Mois incomplet (15/26)</td><td>2,5×15/26 = <strong>1,44 j</strong></td></tr>
+                  <tr><td class="icon">Fractionnement</td><td>4 j hors période → <strong>+1 j</strong></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="box" style="border-left-color:var(--amber)" id="ex-btp">
+              <h3 class="font-bold" style="color:var(--amber)">🏗️ BTP / CIBTP</h3>
+              <table class="tbl text-sm">
+                <tbody>
+                  <tr><th>Hypothèse</th><th>Montant/Info</th></tr>
+                  <tr><td class="icon">Référence</td><td>1er avr. N‑1 → 31 mars N ; prise à partir du 1er mai</td></tr>
+                  <tr><td class="icon">Embauche 22/01</td><td>Janvier : 9/26×2,5 = <strong>0,87 j</strong></td></tr>
+                  <tr><td class="icon">Arrêt août-sept.</td><td>2 mois × 2 = <strong>4 j</strong> (ouvrables)
+                  </td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Prise des CP -->
+    <section id="prise" class="card">
+      <div class="hdr" onclick="toggle(this)">
+        <div class="flex items-center gap-3"><span class="text-2xl">📅</span><h2 class="text-xl font-semibold" style="color:var(--violet)">Décompte de la prise des congés payés</h2></div>
+        <svg class="icon w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+      </div>
+      <div class="cnt">
+        <div class="pt-4">
+          <div class="subnav">
+            <a href="#prise-regles">📏 Règles</a>
+            <a href="#prise-ex">🧪 Exemples</a>
+          </div>
+          <div class="box" style="border-left-color:var(--violet)" id="prise-regles">
+            <h3 class="font-bold" style="color:var(--violet)">📏 Règles de décompte</h3>
+            <ul class="list-disc list-inside text-slate-700 space-y-1">
+              <li>Décompte du <strong>1er jour</strong> où le salarié aurait travaillé jusqu’à la <strong>veille</strong> de reprise.</li>
+              <li>En <strong>ouvrables</strong> : semaine = 6 j (samedi inclus si ouvrable). En <strong>ouvrés</strong> : 5 j.</li>
+              <li><strong>Férié chômé</strong> pendant les congés → <em>ne se décompte pas</em> (prolonge d’autant).</li>
+              <li>Temps partiel : même logique, pas de fraction journalière.</li>
+            </ul>
+          </div>
+          <div class="box" style="border-left-color:var(--emerald)" id="prise-ex">
+            <h3 class="font-bold" style="color:var(--emerald)">🧪 Exemples rapides</h3>
+            <table class="tbl text-sm">
+              <thead><tr><th>🗓️ Cas</th><th>🔍 Décompte</th></tr></thead>
+              <tbody>
+                <tr><td class="icon">30/06 soir → 13/07 (ouvrables)</td><td>1/07 au 12/07 = <strong>10 j</strong> (dimanches exclus, samedi inclus ; fériés chômés exclus).</td></tr>
+                <tr><td class="icon">Semaine complète (temps partiel)</td><td>Ouvrables : <strong>6 j</strong> quel que soit l’horaire ; Ouvrés : <strong>5 j</strong>.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Outils interactifs -->
+    <section id="outils" class="card">
+      <div class="hdr" onclick="toggle(this)">
+        <div class="flex items-center gap-3"><span class="text-2xl">🛠️</span><h2 class="text-xl font-semibold" style="color:var(--cyan)">Outils de calcul interactifs</h2></div>
+        <svg class="icon w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+      </div>
+      <div class="cnt">
+        <div class="pt-4">
+          <div class="grid md:grid-cols-2 gap-4">
+            <!-- Outil 1: Acquisition mois incomplet / mixte -->
+            <div class="box" style="border-left-color:var(--cyan)">
+              <h3 class="font-bold" style="color:var(--cyan)">🧮 Acquisition – mois incomplet / mixte</h3>
+              <div class="grid grid-cols-2 gap-2 mt-2 text-sm">
+                <label>Mode
+                  <select id="m-mode2" class="w-full bg-white/70 border border-slate-300 rounded-md p-1">
+                    <option value="ouv">Ouvrables (2,5)</option>
+                    <option value="ouvres">Ouvrés (2,08)</option>
+                  </select>
+                </label>
+                <label>Jours du mois
+                  <input id="m-jmois2" type="number" step="1" value="26" class="w-full bg-white/70 border border-slate-300 rounded-md p-1">
+                </label>
+                <label>Présence (jours)
+                  <input id="m-pres2" type="number" step="1" value="0" class="w-full bg-white/70 border border-slate-300 rounded-md p-1">
+                </label>
+                <label>Maladie non pro (jours)
+                  <input id="m-mal2" type="number" step="1" value="0" class="w-full bg-white/70 border border-slate-300 rounded-md p-1">
+                </label>
+                <label class="col-span-2"><input type="checkbox" id="m-arrondi2"> Arrondir au jour supérieur</label>
+              </div>
+              <button class="btn mt-2" onclick="calcMois2()">Calculer</button>
+              <div id="out-mois2" class="ok good mt-2" style="display:none"></div>
+            </div>
+
+            <!-- Outil 2: Acquisition période complète/mixte -->
+            <div class="box" style="border-left-color:var(--emerald)">
+              <h3 class="font-bold" style="color:var(--emerald)">📅 Acquisition – période</h3>
+              <div class="grid grid-cols-2 gap-2 mt-2 text-sm">
+                <label>Mois complets (travail)
+                  <input id="p-mois2" type="number" step="1" value="0" class="w-full bg-white/70 border border-slate-300 rounded-md p-1">
+                </label>
+                <label>Mode
+                  <select id="p-mode2" class="w-full bg-white/70 border border-slate-300 rounded-md p-1">
+                    <option value="ouv">Ouvrables (2,5)</option>
+                    <option value="ouvres">Ouvrés (2,08)</option>
+                  </select>
+                </label>
+                <label>Présence (jours) résiduelle
+                  <input id="p-pres2" type="number" step="1" value="0" class="w-full bg-white/70 border border-slate-300 rounded-md p-1">
+                </label>
+                <label>Jours du mois (26/22)
+                  <input id="p-jmois2" type="number" step="1" value="26" class="w-full bg-white/70 border border-slate-300 rounded-md p-1">
+                </label>
+                <label>Maladie non pro (jours)
+                  <input id="p-mal2" type="number" step="1" value="0" class="w-full bg-white/70 border border-slate-300 rounded-md p-1">
+                </label>
+              </div>
+              <button class="btn mt-2" onclick="calcPeriode2()">Calculer</button>
+              <div id="out-periode2" class="ok good mt-2" style="display:none"></div>
+            </div>
+
+            <!-- Outil 3: Fractionnement -->
+            <div class="box" style="border-left-color:var(--amber)">
+              <h3 class="font-bold" style="color:var(--amber)">➕ Calcul des jours de fractionnement</h3>
+              <div class="grid grid-cols-2 gap-2 mt-2 text-sm">
+                <label>Mode
+                  <select id="f-mode2" class="w-full bg-white/70 border border-slate-300 rounded-md p-1">
+                    <option value="ouv">Ouvrables</option>
+                    <option value="ouvres">Ouvrés</option>
+                  </select>
+                </label>
+                <label>Jours du congé principal pris <em>hors période</em>
+                  <input id="f-hors2" type="number" step="1" value="0" class="w-full bg-white/70 border border-slate-300 rounded-md p-1">
+                </label>
+              </div>
+              <button class="btn mt-2" onclick="calcFraction2()">Calculer</button>
+              <div id="out-fract2" class="ok good mt-2" style="display:none"></div>
+            </div>
+
+            <!-- Outil 4: Décompte prise des CP -->
+            <div class="box" style="border-left-color:var(--violet)">
+              <h3 class="font-bold" style="color:var(--violet)">📅 Décompte des congés pris</h3>
+              <div class="grid grid-cols-2 gap-2 mt-2 text-sm">
+                <label>Mode
+                  <select id="d-mode2" class="w-full bg-white/70 border border-slate-300 rounded-md p-1">
+                    <option value="ouv">Ouvrables</option>
+                    <option value="ouvres">Ouvrés</option>
+                  </select>
+                </label>
+                <label>Début (AAAA-MM-JJ)
+                  <input id="d-deb2" type="date" class="w-full bg-white/70 border border-slate-300 rounded-md p-1">
+                </label>
+                <label>Reprise (AAAA-MM-JJ)
+                  <input id="d-fin2" type="date" class="w-full bg-white/70 border border-slate-300 rounded-md p-1">
+                </label>
+                <label>Fériés chômés (CSV AAAA-MM-JJ)
+                  <input id="d-feries2" type="text" placeholder="2025-07-14,2025-08-15" class="w-full bg-white/70 border border-slate-300 rounded-md p-1">
+                </label>
+              </div>
+              <button class="btn mt-2" onclick="calcDecompte2()">Calculer</button>
+              <div id="out-decompte2" class="ok good mt-2" style="display:none"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quiz final personnalisé -->
+    <section id="quiz" class="card">
+      <div class="hdr" onclick="toggle(this)">
+        <div class="flex items-center gap-3"><span class="text-2xl">🎓</span><h2 class="text-xl font-semibold" style="color:var(--rose)">Quiz final (10 questions) – correction immédiate</h2></div>
+        <svg class="icon w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+      </div>
+      <div class="cnt">
+        <div class="pt-4">
+          <p class="hint">Valide chaque question pour afficher la réponse et l’explication. Puis clique « Calculer mon score » pour le diplôme 🎖️ (≥75%), coaching 💪 (50–74%), ou relecture 📘 (&lt;50%).</p>
+
+          <div class="q">
+            <p class="font-semibold">QCM 1/10</p>
+            <p class="mt-2">Différence correcte entre <em>jours ouvrables</em> et <em>jours ouvrés</em> ?</p>
+            <label class="block mt-2"><input type="radio" name="z1" value="a"> Ouvrables = lun→sam (hors dimanches/fériés chômés) ; Ouvrés = lun→ven.</label>
+            <label class="block mt-1"><input type="radio" name="z1" value="b"> Ouvrables = lun→ven ; Ouvrés = lun→sam.</label>
+            <label class="block mt-1"><input type="radio" name="z1" value="c"> Synonymes.</label>
+            <button class="btn mt-2" onclick="checkOne2('z1','a','z1-fb','Ouvrables comptent 6 j/sem. (samedi inclus si ouvrable) ; Ouvrés = 5 j/sem.')">Valider</button>
+            <div id="z1-fb" class="ok"></div>
+          </div>
+
+          <div class="q">
+            <p class="font-semibold">QCM 2/10</p>
+            <p class="mt-2">Quel est le <strong>nombre de jours acquis</strong> sur une période complète ?</p>
+            <label class="block mt-2"><input type="radio" name="z2" value="a"> 25 j ouvrables / 20 j ouvrés</label>
+            <label class="block mt-1"><input type="radio" name="z2" value="b"> 30 j ouvrables / 25 j ouvrés</label>
+            <label class="block mt-1"><input type="radio" name="z2" value="c"> 35 j ouvrables / 28 j ouvrés</label>
+            <button class="btn mt-2" onclick="checkOne2('z2','b','z2-fb','2,5×12=30 (ouvrables) ; 2,08×12≈25 (ouvrés).')">Valider</button>
+            <div id="z2-fb" class="ok"></div>
+          </div>
+
+          <div class="q">
+            <p class="font-semibold">QCM 3/10</p>
+            <p class="mt-2">Temps partiel :
+              </p>
+            <label class="block mt-2"><input type="radio" name="z3" value="a"> Le nombre de jours acquis est proratisé.</label>
+            <label class="block mt-1"><input type="radio" name="z3" value="b"> Le nombre de jours est identique au temps plein ; seul le décompte de prise diffère.</label>
+            <label class="block mt-1"><input type="radio" name="z3" value="c"> Aucun droit si &lt;24h/sem.</label>
+            <button class="btn mt-2" onclick="checkOne2('z3','b','z3-fb','Aucun prorata en jours : mêmes droits qu’un temps plein.')">Valider</button>
+            <div id="z3-fb" class="ok"></div>
+          </div>
+
+          <div class="q">
+            <p class="font-semibold">QCM 4/10</p>
+            <p class="mt-2">Mois incomplet (ouvrables) : méthode correcte ?</p>
+            <label class="block mt-2"><input type="radio" name="z4" value="a"> 2,5 × (présence/26) ou 2,5 × (présence/jours ouvrables du mois).</label>
+            <label class="block mt-1"><input type="radio" name="z4" value="b"> 2,5 seulement si mois complet.</label>
+            <label class="block mt-1"><input type="radio" name="z4" value="c"> 2,5 × (jours calendaires/30).</label>
+            <button class="btn mt-2" onclick="checkOne2('z4','a','z4-fb','On peut utiliser jours réels ou moyenne 26 (ouvrables).')">Valider</button>
+            <div id="z4-fb" class="ok"></div>
+          </div>
+
+          <div class="q">
+            <p class="font-semibold">QCM 5/10</p>
+            <p class="mt-2">Depuis le 24/04/2024, maladie non pro :</p>
+            <label class="block mt-2"><input type="radio" name="z5" value="a"> 0 jour/mois.</label>
+            <label class="block mt-1"><input type="radio" name="z5" value="b"> 2 j/mois (ouvrables) ou 1,66 j/mois (ouvrés), prorata si mois mixte.</label>
+            <label class="block mt-1"><input type="radio" name="z5" value="c"> Toujours 2,5 j/mois.</label>
+            <button class="btn mt-2" onclick="checkOne2('z5','b','z5-fb','Oui, et prorata si une partie du mois est travaillée.')">Valider</button>
+            <div id="z5-fb" class="ok"></div>
+          </div>
+
+          <div class="q">
+            <p class="font-semibold">Vrai/Faux 6/10</p>
+            <p class="mt-2">En ouvrables, une semaine de congés = 6 jours.</p>
+            <label class="block mt-2"><input type="radio" name="z6" value="a"> Vrai</label>
+            <label class="block mt-1"><input type="radio" name="z6" value="b"> Faux</label>
+            <button class="btn mt-2" onclick="checkOne2('z6','a','z6-fb','Samedi inclus s’il est jour ouvrable dans l’entreprise.')">Valider</button>
+            <div id="z6-fb" class="ok"></div>
+          </div>
+
+          <div class="q">
+            <p class="font-semibold">Vrai/Faux 7/10</p>
+            <p class="mt-2">Un férié chômé inclus pendant les congés se décompte comme congé.</p>
+            <label class="block mt-2"><input type="radio" name="z7" value="a"> Vrai</label>
+            <label class="block mt-1"><input type="radio" name="z7" value="b"> Faux</label>
+            <button class="btn mt-2" onclick="checkOne2('z7','b','z7-fb','Non : il ne se décompte pas et prolonge la période d\'autant.')">Valider</button>
+            <div id="z7-fb" class="ok"></div>
+          </div>
+
+          <div class="q">
+            <p class="font-semibold">Vrai/Faux 8/10</p>
+            <p class="mt-2">Le mode <strong>ouvrés</strong> doit garantir des droits au moins équivalents au mode ouvrables.</p>
+            <label class="block mt-2"><input type="radio" name="z8" value="a"> Vrai</label>
+            <label class="block mt-1"><input type="radio" name="z8" value="b"> Faux</label>
+            <button class="btn mt-2" onclick="checkOne2('z8','a','z8-fb','Équivalence minimale à respecter (≈ 25 j vs 30 j).')">Valider</button>
+            <div id="z8-fb" class="ok"></div>
+          </div>
+
+          <div class="q">
+            <p class="font-semibold">Cas pratique 9/10</p>
+            <p class="mt-2">BTP/CIBTP (ouvrables). Embauche 22/01, arrêt maladie août‑sept. Calcule l’acquisition sur la période de référence (1er avr. N‑1 → 31 mars N). Arrondis au supérieur.</p>
+            <textarea id="z9" class="w-full bg-white/70 border border-slate-300 rounded-md p-2 mt-2" rows="3" placeholder="Détaille le calcul (janvier, mois complets, arrêt, total)…"></textarea>
+            <button class="btn mt-2" onclick="checkCase9_2()">Valider</button>
+            <div id="z9-fb" class="ok"></div>
+          </div>
+
+          <div class="q">
+            <p class="font-semibold">Cas pratique 10/10</p>
+            <p class="mt-2">Syntec (ouvrés). Arrivée 15/03. Novembre = 10 j de maladie non pro. Donne : droits de mars, de novembre (prorata) et le total sur l’année.</p>
+            <textarea id="z10" class="w-full bg-white/70 border border-slate-300 rounded-md p-2 mt-2" rows="3" placeholder="Réponse chiffrée + justification…"></textarea>
+            <button class="btn mt-2" onclick="checkCase10_2()">Valider</button>
+            <div id="z10-fb" class="ok"></div>
+          </div>
+
+          <div class="flex items-center gap-3 mt-4">
+            <button class="btn alt" onclick="computeScore2()">🎯 Calculer mon score</button>
+            <span id="score-out2" class="pill"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Modal Diplôme -->
+  <div id="modal2" class="modal">
+    <div class="modal-card">
+      <h3 id="modal-title2" class="text-2xl mb-2 title-diplome">🎖️ Diplôme</h3>
+      <p id="modal-msg2" class="text-slate-800"></p>
+      <div class="text-right mt-4"><button class="btn" onclick="closeModal2()">Fermer</button></div>
+    </div>
+  </div>
+
+<script>
+  function toggle(h){
+    const c=h.nextElementSibling; const i=h.querySelector('.icon');
+    const isOpen = c.classList.contains('open');
+    if(!isOpen){ c.classList.add('open'); c.style.maxHeight = c.scrollHeight + 'px'; i.classList.add('open'); }
+    else { c.style.maxHeight = null; c.classList.remove('open'); i.classList.remove('open'); }
+  }
+  document.addEventListener('DOMContentLoaded', () => {
+    const headers = document.querySelectorAll('.card .hdr');
+    if (headers.length > 0) toggle(headers[0]);
+  });
+
+  // Helpers
+  function n(v){ return isNaN(parseFloat(v))?0:parseFloat(v); }
+
+  // Outil 1: Mois incomplet / mixte
+  function calcMois2(){
+    const mode=document.getElementById('m-mode2').value;
+    const jmois=n(document.getElementById('m-jmois2').value);
+    const pres=n(document.getElementById('m-pres2').value); const mal=n(document.getElementById('m-mal2').value);
+    const arr=document.getElementById('m-arrondi2').checked;
+    const coef = mode==='ouv' ? 2.5 : 2.08;
+    const coefMal = mode==='ouv' ? 2.0 : 1.66;
+    const baseP = coef * (n(pres)/jmois);
+    const baseM = coefMal * (n(mal)/jmois);
+    let total = baseP + baseM;
+    if(arr) total = Math.ceil(total*100)/100;
+    const el=document.getElementById('out-mois2');
+    el.style.display='block'; el.className='ok good';
+    el.innerText=`Acquis du mois = ${total.toFixed(2)} j (${mode==='ouv'?'ouvrables':'ouvrés'}) • Travail: ${baseP.toFixed(2)} j + Maladie: ${baseM.toFixed(2)} j`;
+  }
+
+  // Outil 2: Période
+  function calcPeriode2(){
+    const mode=document.getElementById('p-mode2').value;
+    const mois=n(document.getElementById('p-mois2').value);
+    const pres=n(document.getElementById('p-pres2').value); const jmois=n(document.getElementById('p-jmois2').value); const mal=n(document.getElementById('p-mal2').value);
+    const coef = mode==='ouv' ? 2.5 : 2.08;
+    const coefMal = mode==='ouv' ? 2.0 : 1.66;
+    const full = mois*coef;
+    const part = coef*(pres/jmois) + coefMal*(mal/jmois);
+    const total = full + part;
+    const el=document.getElementById('out-periode2');
+    el.style.display='block'; el.className='ok good';
+    el.innerText=`Acquis période = ${total.toFixed(2)} j (dont ${full.toFixed(2)} j mois complets + ${part.toFixed(2)} j mois partiel/mixte)`;
+  }
+
+  // Outil 3: Fractionnement
+  function calcFraction2(){
+    const mode=document.getElementById('f-mode2').value; const hors=n(document.getElementById('f-hors2').value);
+    let bonus=0;
+    if(mode==='ouv'){
+      if(hors>=6) bonus=2; else if(hors>=3) bonus=1;
+    } else {
+      if(hors>=5) bonus=2; else if(hors>=2) bonus=1;
+    }
+    const el=document.getElementById('out-fract2');
+    el.style.display='block'; el.className='ok good';
+    el.innerText=`Jours hors période = ${hors} → Bonus = ${bonus} ${mode==='ouv'?'jour(s) ouvrable(s)':'jour(s) ouvré(s)'}.`;
+  }
+
+  // Outil 4: Décompte prise des CP
+  function parseCSVdates2(txt){
+    return (txt||'').split(',').map(s=>s.trim()).filter(Boolean).map(s=>new Date(s+'T00:00:00'));
+  }
+  function isSameDay2(a,b){return a.getFullYear()===b.getFullYear()&&a.getMonth()===b.getMonth()&&a.getDate()===b.getDate();}
+  function inList2(d,list){return list.some(x=>isSameDay2(d,x));}
+  function calcDecompte2(){
+    const mode=document.getElementById('d-mode2').value;
+    const d1=new Date(document.getElementById('d-deb2').value+'T00:00:00');
+    const d2=new Date(document.getElementById('d-fin2').value+'T00:00:00');
+    const feries=parseCSVdates2(document.getElementById('d-feries2').value);
+    if(!(d1 instanceof Date) || !(d2 instanceof Date) || isNaN(d1) || isNaN(d2) || d2<=d1){
+      const el=document.getElementById('out-decompte2'); el.style.display='block'; el.className='ok bad'; el.innerText='❗ Renseigne des dates valides (début avant reprise).'; return;
+    }
+    const start=new Date(d1);
+    const end=new Date(d2); end.setDate(end.getDate()-1);
+    let count=0; let details=[];
+    for(let d=new Date(start); d<=end; d.setDate(d.getDate()+1)){
+      const dow=d.getDay(); // 0=dim,6=sam
+      const isFerie = inList2(d,feries);
+      if(mode==='ouv'){
+        if(dow!==0 && !isFerie){ count++; details.push(d.toISOString().slice(0,10)); }
+      } else {
+        if(dow>=1 && dow<=5 && !isFerie){ count++; details.push(d.toISOString().slice(0,10)); }
+      }
+    }
+    const el=document.getElementById('out-decompte2');
+    el.style.display='block'; el.className='ok good';
+    el.innerText=`Durée de prise = ${count} ${mode==='ouv'?'jour(s) ouvrable(s)':'jour(s) ouvré(s)'} (décomptés: ${details.join(', ')})`;
+  }
+
+  // QUIZ – vérification immédiate
+  const right2={z1:'a',z2:'b',z3:'b',z4:'a',z5:'b',z6:'a',z7:'b',z8:'a'}; // z9/z10 cas pratiques
+  const done2={};
+  function checkOne2(name,good,fbId,explain){
+    const radios=document.getElementsByName(name);
+    let v=null; for(const r of radios){ if(r.checked){ v=r.value; break; }}
+    const fb=document.getElementById(fbId);
+    if(!v){ fb.className='ok bad'; fb.innerText='❗ Sélectionne une réponse.'; return; }
+    if(v===good){ fb.className='ok good'; fb.innerText='👍 Bonne réponse ! '+explain; done2[name]=true; }
+    else { fb.className='ok bad'; fb.innerText='👎 Incorrect. '+explain; done2[name]=false; }
+  }
+  function checkCase9_2(){
+    const fb=document.getElementById('z9-fb');
+    // Attendu (ouvrables) : Janvier = 9/26×2,5 = 0,87 j ; Févr→Mars (2 mois complets avant réf si embauche N ? Ici on calcule dans réf BTP N-1→N) : adapter selon période ; Arrêt août-sept = 2×2 = 4 j ; total typique ≈ 0,87 + 2,5×(mois complets dans la réf) + 4.
+    fb.className='ok good'; fb.innerText='✅ Piste de calcul BTP/CIBTP (ouvrables) : Janvier = 9/26×2,5 = 0,87 j ; ajouter 2,5 j pour chaque mois complet travaillé dans la période de référence ; Août+Sept = 2×2 = 4 j. Arrondir au supérieur à la fin.'; done2.z9=true;
+  }
+  function checkCase10_2(){
+    const fb=document.getElementById('z10-fb');
+    // Attendu (ouvrés) : Mars (arrivée 15/03) → 2,08×(jours ouvrés de présence/22). Nov (maladie 10 j) → 1,66×10/22. Total = somme mois complets (2,08×nombre) + prorata mars + prorata nov.
+    fb.className='ok good'; fb.innerText='✅ Méthode (ouvrés) : Mars = 2,08×(ouvrés de présence/22) ; Novembre (maladie 10 j) = 1,66×10/22 ; ajouter 2,08 j pour chaque mois complet travaillé. Conclusion : total = mois complets ×2,08 + prorata mars + prorata novembre.'; done2.z10=true;
+  }
+
+  // Score + confettis + modale
+  function computeScore2(){
+    let score=0, total=10;
+    ['z1','z2','z3','z4','z5','z6','z7','z8','z9','z10'].forEach(k=>{ if(done2[k]) score++; });
+    const pct=Math.round(score/total*100);
+    document.getElementById('score-out2').innerText=`Score : ${score}/10 (${pct}%)`;
+    if(pct>=75){
+      launchConfetti2();
+      openModal2('🎖️ Diplôme obtenu !','Bravo 🎉 '+pct+'% : maîtrise solide de l\'acquisition et de la prise des CP.');
+    } else if(pct>=50){
+      openModal2('💪 Bien joué','Tu es à '+pct+'%. Revois mois incomplet et règle maladie 2024, puis retente pour décrocher le diplôme.');
+    } else {
+      openModal2('📘 Relecture conseillée','Tu es à '+pct+'%. Reprends Acquisition/Prise et utilise les outils interactifs, puis refais le quiz.');
+    }
+  }
+  function openModal2(title,msg){
+    document.getElementById('modal-title2').innerText=title;
+    document.getElementById('modal-msg2').innerText=msg;
+    document.getElementById('modal2').classList.add('open');
+  }
+  function closeModal2(){ document.getElementById('modal2').classList.remove('open'); }
+
+  // Confettis minimalistes
+  function launchConfetti2(){
+    const colors=['#2563eb','#06b6d4','#22c55e','#f59e0b','#ec4899','#8b5cf6','#0f172a'];
+    const n=120;
+    for(let i=0;i<n;i++){
+      const conf=document.createElement('div');
+      conf.className='confetti';
+      conf.style.left=Math.random()*100+'vw';
+      conf.style.background=colors[Math.floor(Math.random()*colors.length)];
+      conf.style.transform=`rotate(${Math.random()*360}deg)`;
+      conf.style.animation=`fall2 ${3+Math.random(
