@@ -596,12 +596,10 @@
   }
   function checkCase9_2(){
     const fb=document.getElementById('z9-fb');
-    // Attendu (ouvrables) : Janvier = 9/26×2,5 = 0,87 j ; Févr→Mars (2 mois complets avant réf si embauche N ? Ici on calcule dans réf BTP N-1→N) : adapter selon période ; Arrêt août-sept = 2×2 = 4 j ; total typique ≈ 0,87 + 2,5×(mois complets dans la réf) + 4.
     fb.className='ok good'; fb.innerText='✅ Piste de calcul BTP/CIBTP (ouvrables) : Janvier = 9/26×2,5 = 0,87 j ; ajouter 2,5 j pour chaque mois complet travaillé dans la période de référence ; Août+Sept = 2×2 = 4 j. Arrondir au supérieur à la fin.'; done2.z9=true;
   }
   function checkCase10_2(){
     const fb=document.getElementById('z10-fb');
-    // Attendu (ouvrés) : Mars (arrivée 15/03) → 2,08×(jours ouvrés de présence/22). Nov (maladie 10 j) → 1,66×10/22. Total = somme mois complets (2,08×nombre) + prorata mars + prorata nov.
     fb.className='ok good'; fb.innerText='✅ Méthode (ouvrés) : Mars = 2,08×(ouvrés de présence/22) ; Novembre (maladie 10 j) = 1,66×10/22 ; ajouter 2,08 j pour chaque mois complet travaillé. Conclusion : total = mois complets ×2,08 + prorata mars + prorata novembre.'; done2.z10=true;
   }
 
@@ -627,7 +625,7 @@
   }
   function closeModal2(){ document.getElementById('modal2').classList.remove('open'); }
 
-  // Confettis minimalistes
+  // Confettis minimalistes (corrigé)
   function launchConfetti2(){
     const colors=['#2563eb','#06b6d4','#22c55e','#f59e0b','#ec4899','#8b5cf6','#0f172a'];
     const n=120;
@@ -637,4 +635,14 @@
       conf.style.left=Math.random()*100+'vw';
       conf.style.background=colors[Math.floor(Math.random()*colors.length)];
       conf.style.transform=`rotate(${Math.random()*360}deg)`;
-      conf.style.animation=`fall2 ${3+Math.random(
+      conf.style.animation=`fall2 ${3+Math.random()*2}s linear forwards`;
+      document.body.appendChild(conf);
+      setTimeout(()=>conf.remove(),6000);
+    }
+  }
+  const style2=document.createElement('style');
+  style2.innerHTML='@keyframes fall2{to{transform:translateY(110vh) rotate(720deg); opacity:.95}}';
+  document.head.appendChild(style2);
+</script>
+</body>
+</html>
